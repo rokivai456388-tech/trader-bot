@@ -92,6 +92,35 @@ canvas#cv{width:auto;max-width:100%;height:auto;max-height:340px;margin:0 auto;b
 .light{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1.5px solid var(--mu);border-radius:99px;font-weight:800;font-size:13px;margin-bottom:6px;transition:border-color .3s}
 .light i{width:11px;height:11px;border-radius:50%;background:var(--mu);transition:background .3s}
 #chlive.on{background:rgba(0,224,164,.18);border-color:var(--g)}
+
+/* v2 design */
+:root{--bg:#060912;--bg2:#0a1120;--pn:#101a2e;--pn2:#15233d;--ln:#1f2e4b;--tx:#eef3fc}
+html,body{font-feature-settings:"tnum";letter-spacing:.005em}
+body{background:radial-gradient(800px 380px at 15% -100px,rgba(0,224,164,.12),transparent),radial-gradient(800px 420px at 90% -80px,rgba(139,92,246,.16),transparent),var(--bg);background-attachment:fixed}
+header{background:rgba(6,9,18,.78);box-shadow:0 1px 0 rgba(76,141,255,.15),0 8px 30px rgba(0,0,0,.35)}
+main{gap:14px;padding:16px 14px 8px}
+.card{position:relative;border-radius:20px;padding:18px 16px;background:linear-gradient(160deg,rgba(21,35,61,.85),rgba(10,17,32,.95));border:1px solid rgba(76,141,255,.14);box-shadow:0 14px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.04)}
+.card h2{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.16em;color:#9fb0cf}
+.card h2:before{content:"";width:3px;height:13px;border-radius:3px;background:var(--grad)}
+.hero{border-color:rgba(0,224,164,.22);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 60px rgba(76,141,255,.07)}
+.hero h2{justify-content:center}
+.ring{width:210px;height:210px}.ring .tr{stroke:#14223a}.ring .pg{stroke-width:9;filter:drop-shadow(0 0 6px currentColor)}
+.big{font-size:46px}
+.st,.kv>div{background:rgba(6,9,18,.55);border-radius:14px}
+.kv b{font-size:15px}
+.pri{border-radius:14px;padding:14px;font-size:15px;letter-spacing:.02em}
+button{border-radius:14px}
+.chip.on{background:linear-gradient(135deg,rgba(0,224,164,.18),rgba(76,141,255,.22))}
+.vd{border-radius:16px}
+.vd b{letter-spacing:.02em}
+#gd{margin:0}
+.fr{display:grid;grid-template-columns:128px 1fr 48px;gap:10px;align-items:center;padding:6px 0;font-size:12.5px}
+.fr b{font-size:11px;text-align:right;color:var(--mu)}
+.fb{position:relative;height:8px;border-radius:9px;background:#14223a}
+.fb:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#33466b}
+.fb i{position:absolute;top:0;bottom:0;border-radius:9px}
+.fb i.up{background:var(--g);box-shadow:0 0 8px rgba(0,224,164,.5)}.fb i.dn{background:var(--r);box-shadow:0 0 8px rgba(255,77,109,.5)}
+.li{border-color:rgba(31,46,75,.7)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e0a4"/><stop offset=".55" stop-color="#4c8dff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
@@ -124,6 +153,9 @@ canvas#cv{width:auto;max-width:100%;height:auto;max-height:340px;margin:0 auto;b
   <div class="kv"><div><small>Market Direction</small><b id="dir">-</b></div><div><small>Signal Time</small><b id="stm">-</b></div><div><small>Expiry Time</small><b id="etm">-</b></div></div>
  </div>
 
+ <div class="vd" id="gd">...</div>
+ <div class="card"><h2>Analysis Breakdown <em id="fxs"></em></h2><div id="fx"><div class="empty">Start screen share to see each indicator.</div></div></div>
+
  <div class="card"><h2>Live Screen Share</h2>
   <button class="pri" id="ss" style="width:100%"><svg class="i"><use href="#screen"/></svg><span>Start Screen Share</span></button>
   <div id="pv" class="hide" style="margin-top:12px"><canvas id="cv"></canvas><button id="setarea" style="width:100%;margin-top:8px"><span>Set chart area</span></button><div class="hint">ক্যান্ডেল ঠিক না ধরলে "Set chart area" চাপুন, তারপর প্রিভিউতে শুধু ক্যান্ডেলের অংশের উপর আঙুল টেনে বক্স আঁকুন (বাটন/মেনু বাদ দিয়ে)।</div></div>
@@ -148,7 +180,7 @@ canvas#cv{width:auto;max-width:100%;height:auto;max-height:340px;margin:0 auto;b
   <div class="st"><small>Best Market Now</small><span id="a_mk">Scanning</span></div><div class="st"><small>Market Quality</small><span id="a_q">-</span></div>
   <div class="st"><small>Suggested Trade Time</small><span id="a_ex">-</span></div><div class="st"><small>Trade Timing</small><span id="a_wh">-</span></div></div>
   <button id="a_use" style="width:100%;margin-top:10px">Auto expiry: On</button><div id="a_list" style="margin-top:8px"></div>
-  <div class="hint">Quotex-এ pair বদলান, QXAI যেগুলো দেখে সেগুলো স্কোর করে সেরাটা বলে। শুধু শেয়ার করা স্ক্রিনে যে মার্কেট এসেছে সেগুলোই রেট হয়।</div></div>
+  <div class="vd" style="margin-top:12px"><b>Session guide</b><div id="a_ses" style="margin-top:4px"></div></div><div class="hint">Quotex-এ pair বদলান, QXAI যেগুলো দেখে সেগুলো স্কোর করে সেরাটা বলে। শুধু শেয়ার করা স্ক্রিনে যে মার্কেট এসেছে সেগুলোই রেট হয়।</div></div>
 
  <div class="card"><h2>Win-Rate Gate <em>কত % উইন হলে ট্রেড নেবো</em></h2>
   <div class="row"><div><label class="f">Broker payout % (Quotex-এ দেখুন)</label><input id="payout" type="number" inputmode="numeric" min="50" max="100" value="85"></div>
@@ -304,7 +336,9 @@ function analyze(cs){
  const body20=C.slice(-20,-1),sup=Math.min(...body20.map(k=>k.l)),res=Math.max(...body20.map(k=>k.h));
  const dS=(price-sup)/R,dR=(res-price)/R,sr=dR<0?10:dS<0?-10:dS<.1?15:dR<.08?-15:0;
  const rs=cl.length>8?rsi(cl,7):50,rv=rs>70?-10:rs<30?10:0;
- const comps=[trend,mom,pat,sr,rv],score=comps.reduce((a,b)=>a+b,0),sg=score>0?1:-1,cand=score>0?'CALL':'PUT';
+ const sd=Math.sqrt(avg(cl.slice(-20).map(v=>(v-avg(cl.slice(-20)))**2)))||1,bb=(price-avg(cl.slice(-20)))/(2*sd),bbv=bb>1?-8:bb<-1?8:0;
+ const e5a=ema(cl,5),e14a=ema(cl,14),mc=clamp(((e5a.at(-1)-e14a.at(-1))-(e5a.at(-4)-e14a.at(-4)))/R*600,-10,10);
+ const comps=[trend,mom,pat,sr,rv,mc,bbv],score=comps.reduce((a,b)=>a+b,0),sg=score>0?1:-1,cand=score>0?'CALL':'PUT';
  const agree=comps.filter(v=>Math.abs(v)>=8&&Math.sign(v)===sg).length;
  const ranges=C.slice(-10).map(k=>k.h-k.l),ar=avg(ranges);
  let alt=0;const c8=C.slice(-8);for(let i=1;i<c8.length;i++)if(c8[i].up!==c8[i-1].up)alt++;
@@ -317,15 +351,35 @@ function analyze(cs){
  else if(Math.abs(score)<50||agree<3)why='weak';
  const bias=score>15?'bull':score<-15?'bear':'side';
  const q=Math.round(clamp((1-alt/7)*40+Math.min(1,Math.abs(trend)/15)*35+((ar/R>=.04&&ar/R<=.22)?25:8)-(doji?10:0),0,100));
- if(why)return{dir:'WAIT',why,bias,q,risk:why!=='weak',conf:0};
- return{dir:cand,why:'ok',bias,q,conf:Math.round(clamp(55+(Math.abs(score)-50)*.7+agree*3,55,92))}}
+ const fx=[['Trend',trend/25],['Momentum',mom/20],['Candle pattern',pat/20],['Support / Resistance',sr/15],['RSI '+Math.round(rs),rv/10],['MACD',mc/10],['Bollinger',bbv/8]];
+ if(why)return{dir:'WAIT',why,bias,q,fx,vol:ar/R,rs,agree,risk:why!=='weak',conf:0};
+ return{dir:cand,why:'ok',bias,q,fx,vol:ar/R,rs,agree,conf:Math.round(clamp(55+(Math.abs(score)-50)*.7+agree*3,55,92))}}
 
+function renderFx(r){const el=$('#fx');if(!el||!r.fx)return;
+ el.innerHTML=r.fx.map(([k,v])=>{const w=Math.round(Math.abs(v)*50);return '<div class="fr"><span>'+k+'</span><div class="fb"><i class="'+(v>0?'up':'dn')+'" style="width:'+w+'%;'+(v>0?'left:50%':'right:50%')+'"></i></div><b class="'+(v>.15?'CALL':v<-.15?'PUT':'')+'">'+(v>.15?'CALL':v<-.15?'PUT':'-')+'</b></div>'}).join('');
+ $('#fxs').textContent=r.agree+'/'+r.fx.length}
+function gate(r){const t=stats(),el=$('#gd'),bn=S.lang==='bn',need=Math.max(t.be+5,S.minConf);let c='warn2',h='',m='';
+ if(r.dir==='WAIT'){c='bad2';h=bn?'ট্রেড নেবেন না':'NO TRADE';m=bn?'এখন পরিষ্কার সেটআপ নেই।':'No clear setup right now.'}
+ else if((r.conf||0)<S.minConf){c='bad2';h=bn?'ট্রেড নেবেন না':'NO TRADE';m=bn?'কনফিডেন্স সীমার নিচে।':'Confidence below your minimum.'}
+ else if(t.n>=30&&t.lb>=t.be){c='good';h=(bn?'ট্রেড নিতে পারেন: ':'TRADE OK: ')+r.dir;m=bn?'আপনার ট্র্যাক করা উইন রেট ('+t.wr.toFixed(0)+'%) break-even-এর উপরে। ছোট স্টেক রাখুন।':'Your tracked win rate ('+t.wr.toFixed(0)+'%) clears break-even. Keep stakes small.'}
+ else{h=(bn?'শুধু Demo: ':'DEMO ONLY: ')+r.dir;m=bn?'সিগন্যাল আছে, কিন্তু প্রমাণ নেই: আসল টাকায় যেতে ৩০+ ট্রেডে উইন রেট ন্যূনতম '+need.toFixed(0)+'% লাগবে (এখন '+t.n+' ট্রেড)।':'Signal exists but unproven: real money needs 30+ tracked trades with win rate at least '+need.toFixed(0)+'% (now '+t.n+').'}
+ el.className='vd '+c;el.innerHTML='<b style="font-size:15px">'+h+'</b><br>'+m}
+function sessionGuide(){const d=new Date(),u=d.getUTCHours()+d.getUTCMinutes()/60,wk=d.getUTCDay(),bn=S.lang==='bn';
+ const bd=new Date(d.getTime()+6*36e5),bt=bd.getUTCHours();
+ let s;if(wk===6||wk===0||(wk===5&&u>=21))s=bn?'রিয়েল মার্কেট বন্ধ। OTC মার্কেট বেছে নিন।':'Real market closed. Use OTC.';
+ else if(u>=12&&u<16)s=bn?'লন্ডন + নিউইয়র্ক ওভারল্যাপ: রিয়েল মার্কেটে সবচেয়ে ভালো সময় (EUR/USD, GBP/USD)।':'London + New York overlap: best real-market window (EUR/USD, GBP/USD).';
+ else if(u>=7&&u<12)s=bn?'লন্ডন সেশন: EUR ও GBP পেয়ার ভালো।':'London session: EUR and GBP pairs move well.';
+ else if(u>=16&&u<21)s=bn?'নিউইয়র্ক সেশন: USD পেয়ার, তবে শেষের দিকে ধীর।':'New York session: USD pairs, slowing late.';
+ else if(u>=0&&u<7)s=bn?'এশিয়ান সেশন: JPY/AUD পেয়ার, বাজার ধীর। OTC নিরাপদ।':'Asian session: JPY/AUD pairs, slow. OTC is safer.';
+ else s=bn?'রিয়েল মার্কেট শান্ত। OTC দেখুন।':'Real market quiet. Prefer OTC.';
+ const el=$('#a_ses');if(el)el.textContent=s+(bn?' (এখন বাংলাদেশ সময় '+String(bt).padStart(2,'0')+':'+String(bd.getUTCMinutes()).padStart(2,'0')+')':' (now '+String(bt).padStart(2,'0')+':'+String(bd.getUTCMinutes()).padStart(2,'0')+' Bangladesh time)')}
+setInterval(sessionGuide,30000);
 function show(r,msg){S.sg=r.dir;S.cf=r.conf||0;S.wy=msg||'';ovUpdate();
  const e=$('#sg');e.textContent=r.dir;e.className='big '+r.dir;$('#d_sg').textContent=r.dir;
  const c=r.conf||0;$('#cf').textContent=c+'%';$('#d_cf').textContent=c+'%';
  const rg=$('#rg');rg.style.strokeDashoffset=339.3*(1-c/100);rg.style.stroke=r.dir==='CALL'?'var(--g)':r.dir==='PUT'?'var(--r)':'var(--y)';
  $('#dir').textContent=r.bias==='bull'?'Bullish':r.bias==='bear'?'Bearish':r.bias==='side'?'Sideways':'-';
- $('#why').textContent=msg||''}
+ $('#why').textContent=msg||'';gate(r);if(r.fx)renderFx(r)}
 
 function nframe(e){const im=new Image();im.onload=()=>{const cv=$('#cv'),sc=Math.min(1,720/im.width),W=Math.round(im.width*sc),H=Math.round(im.height*sc),x=cv.getContext('2d',{willReadFrequently:true});cv.width=W;cv.height=H;x.drawImage(im,0,0,W,H);proc(cv,x,W,H)};im.src='data:image/jpeg;base64,'+e.data}
 function tick(){const vd=$('#vd');if(!vd.videoWidth)return;const sc=Math.min(1,720/vd.videoWidth),W=Math.round(vd.videoWidth*sc),H=Math.round(vd.videoHeight*sc),cv=$('#cv'),x=cv.getContext('2d',{willReadFrequently:true});cv.width=W;cv.height=H;x.drawImage(vd,0,0,W,H);proc(cv,x,W,H)}
@@ -336,7 +390,7 @@ async function proc(cv,x,W,H){
  {const t=document.createElement('canvas');t.width=aw;t.height=ah;t.getContext('2d').putImageData(id,0,0);S.crop=t.toDataURL('image/jpeg',.85).split(',')[1]}
  x.strokeStyle='rgba(76,141,255,.95)';x.lineWidth=2;x.setLineDash([6,5]);x.strokeRect(ax,y0,aw,ah);x.setLineDash([]);x.lineWidth=1;
  cs.slice(-40).forEach(k=>{x.strokeStyle=k.c==='g'?'#00e0a4':'#ff4d6d';x.strokeRect(ax+k.x-1,y0+k.hi-1,k.w+2,k.lo-k.hi+2)});
- const r=analyze(cs);
+ const r=analyze(cs);S.lastR=r;
  if(r.why==='few'){show({dir:'WAIT',conf:0},tx(RS,'few')+' ('+r.n+')');$('#d_mk').textContent='Chart not detected';setLight('r',S.lang==='bn'?'চার্ট নেই':'NO CHART');if(Date.now()-(S.t0||0)>6000)guide('few',tx(RS,'few'));return}
  $('#d_mk').textContent='Live, '+cs.length+' candles';advise(r);readyCheck();
  if(!S.aiWait&&Date.now()-(S.scanT||0)>60000&&AI_ON()){S.scanT=Date.now();scan(cv)}
@@ -424,7 +478,7 @@ function renderList(){const L=$('#list'),a=S.sigs.slice(-15).reverse();
  if(!a.length){L.innerHTML='<div class="empty">No signals yet. Start screen share and open the chart.</div>';return}
  L.innerHTML=a.map(s=>'<div class="li"><b>#'+s.n+'</b><span>'+s.time+'<small>Exp '+s.exp+'</small></span><span>'+s.market+'<small>'+TF[s.tf]+' · '+s.conf+'%</small></span><b class="'+s.dir+'">'+s.dir+'</b><span class="rs"><button class="rb w'+(s.res==='W'?' sel':'')+'" data-n="'+s.n+'" data-r="W">W</button><button class="rb l'+(s.res==='L'?' sel':'')+'" data-n="'+s.n+'" data-r="L">L</button></span></div>').join('')}
 $('#list').onclick=e=>{const b=e.target.closest('.rb');if(!b)return;const s=S.sigs.find(x=>x.n===+b.dataset.n);if(!s)return;s.res=s.res===b.dataset.r?null:b.dataset.r;ls.s('qxai_sigs',JSON.stringify(S.sigs));renderList();renderStats()};
-renderList();renderStats();
+renderList();renderStats();sessionGuide();gate({dir:'WAIT',conf:0});
 function text(){return 'QXAI Signal List\n'+S.sigs.map(s=>s.n+'. '+s.time+' | '+s.market+' | '+s.dir+' | '+s.conf+'% | '+TF[s.tf]+' | Expiry '+s.exp+' | '+(s.res||'-')).join('\n')}
 $('#cp').onclick=async()=>{if(!S.sigs.length)return;const t=text();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
  $('#cp').lastChild.textContent='Copied';setTimeout(()=>$('#cp').lastChild.textContent='Copy',1500)};
