@@ -35,6 +35,10 @@ const auth = (req, res) => {
 };
 const img = (data) => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } });
 
+import { fileURLToPath } from 'url';
+import path from 'path';
+const __dir = path.dirname(fileURLToPath(import.meta.url));
+app.get('/', (_, r) => r.sendFile(path.join(__dir, 'index.html')));
 app.get('/health', (_, r) => r.json({ ok: true }));
 
 app.post('/analyze', async (req, res) => {
@@ -65,4 +69,4 @@ app.post('/chat', async (req, res) => {
   } catch (e) { res.status(e.status || 500).json({ error: String(e.message || e) }); }
 });
 
-app.listen(process.env.PORT || 3000, () => console.log('QXAI backend running'));
+app.listen(process.env.PORT || 8080, '0.0.0.0', () => console.log('QXAI backend running'));
