@@ -1,0 +1,14 @@
+<!-- 1) Put these inside <manifest>, above <application> -->
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+<queries>
+  <intent><action android:name="android.speech.RecognitionService" /></intent>
+  <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+</queries>
+
+<!-- 2) Put this inside <application>, next to <activity> -->
+<service android:name=".CaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
