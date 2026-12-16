@@ -39,7 +39,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 app.get('/', (_, r) => r.sendFile(path.join(__dir, 'index.html')));
-app.get('/health', (_, r) => r.json({ ok: true }));
+app.get('/health', (_, r) => r.json({ ok: true, ai: !!KEY, token: !!TOKEN }));
 
 app.post('/analyze', async (req, res) => {
   if (!auth(req, res)) return;
