@@ -1,5 +1,6 @@
 QXAI - APK বানানো (Android Studio ছাড়া)
 
+০) build-apk.yml ফাইলটা GitHub-এ .github/workflows/build-apk.yml নামে সরিয়ে রাখুন (Add file -> Create new file)। Run workflow-এর সময় url ঘরে আপনার Railway লিংক দিন, তাহলে APK-তে AI নিজে চালু থাকবে।
 ১) GitHub-এ নতুন repository বানান, এই পুরো ফোল্ডারের ফাইলগুলো (.github সহ) upload করুন।
 ২) Repository -> Actions -> "Build APK" -> Run workflow। ৫-১০ মিনিট পর Artifacts থেকে QXAI-apk নামিয়ে (zip খুলে app-debug.apk) ফোনে install করুন।
 ৩) backend/ ফোল্ডার Render বা Railway-তে deploy করুন (HTTPS লাগবে)। Environment-এ ANTHROPIC_API_KEY আর QXAI_TOKEN দিন।
