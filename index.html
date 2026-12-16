@@ -172,7 +172,7 @@ canvas#cv{width:auto;max-width:100%;height:auto;max-height:340px;margin:0 auto;b
   <div style="font-size:12px;color:var(--mu);margin:14px 0 6px">Timeframe (expiry)</div><div class="chips" id="tfs"></div>
   <div class="row" style="margin-top:14px"><select id="lang" aria-label="Voice language"><option value="bn">Voice: Bangla</option><option value="en">Voice: English</option></select>
   <button id="vbtn"><svg class="i"><use href="#mic"/></svg><span>Voice On</span></button></div>
-  <input id="srv" placeholder="AI server URL (লাগবে না - স্বয়ংক্রিয়)" style="margin-top:14px"><input id="tok" type="password" placeholder="Server token" style="margin-top:8px"><input id="key" type="password" placeholder="Anthropic API key (sk-ant-...) - server ছাড়াই AI চালাতে" style="margin-top:8px" autocomplete="off"></div>
+  </div>
 
  <div class="warn">QXAI চার্ট পড়ে এবং ঝুঁকিপূর্ণ সেটআপ বাদ দেয়। কোনো সিগন্যাল জেতার নিশ্চয়তা দেয় না। আগে Demo account-এ অন্তত ৩০টি ট্রেড মার্ক করে দেখুন। ট্রেডিংয়ে পুরো টাকা হারানোর ঝুঁকি আছে।<br>QXAI reads the shared chart and skips high-risk setups. No signal is guaranteed. Trading carries the risk of losing your money.</div>
 </main></div>
@@ -188,6 +188,7 @@ S.payout=+ls.g('qxai_pay')||85;S.minConf=+ls.g('qxai_minc')||70;
 let stream=null,timer=null;
 const plug=n=>{try{const C=window.Capacitor;if(!C)return null;if(C.registerPlugin){C._q=C._q||{};return C._q[n]||(C._q[n]=C.registerPlugin(n))}return C.Plugins&&C.Plugins[n]}catch(e){return null}};
 const isNative=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
+let ttsWarned=0;try{if(isNative()){const v=plug('Voice');v&&v.addListener&&v.addListener('ttsmissing',()=>{if(ttsWarned++)return;const m=S.lang==='bn'?'ফোনে বাংলা ভয়েস ইনস্টল নেই। ফোনের Settings > Text-to-speech-এ Google ইঞ্জিনে বাংলা ডাউনলোড করুন, অথবা Voice: English বেছে নিন।':'This language voice is not installed. Install it in phone Text-to-speech settings or choose English.';try{say('ai',m)}catch(_){};const e=$('#alert');if(e){e.textContent=m;e.classList.remove('hide')}})}}catch(e){}
 const NP=()=>isNative()?plug('ScreenCapture'):null,VP=()=>isNative()?plug('Voice'):null,OP=()=>isNative()?plug('Overlay'):null;
 S.area=(()=>{try{return JSON.parse(ls.g('qxai_area')||'null')}catch(e){return null}})()||[0,.1,.88,.78];S.raw='';S.crop='';
 const V={start:['স্ক্রিন শেয়ার চালু হয়েছে। বিশ্লেষণ সক্রিয়।','Screen share is active. Analysis is running.'],stop:['বিশ্লেষণ বন্ধ হয়েছে।','Analysis Completed.'],
@@ -226,8 +227,6 @@ $('#vbtn').onclick=()=>{S.voice=!S.voice;if(!S.voice)speechSynthesis.cancel();sy
 function net(){const o=navigator.onLine;const e=$('#net');e.className='pill '+(o?'ok':'bad');e.lastChild.textContent=o?'Online':'Offline';if(!o){$('#d_mk').textContent='Offline'}}
 addEventListener('online',net);addEventListener('offline',net);net();sync();
 
-$('#srv').value=ls.g('qxai_srv');$('#tok').value=ls.g('qxai_tok');$('#key').value=ls.g('qxai_key');
-$('#srv').onchange=e=>ls.s('qxai_srv',e.target.value.trim());$('#tok').onchange=e=>ls.s('qxai_tok',e.target.value.trim());$('#key').onchange=e=>ls.s('qxai_key',e.target.value.trim());
 $('#payout').value=S.payout;$('#minc').value=S.minConf;
 $('#payout').onchange=e=>{S.payout=Math.max(50,Math.min(100,+e.target.value||85));e.target.value=S.payout;ls.s('qxai_pay',S.payout);renderStats()};
 $('#minc').onchange=e=>{S.minConf=Math.max(55,Math.min(95,+e.target.value||70));e.target.value=S.minConf;ls.s('qxai_minc',S.minConf)};
@@ -375,8 +374,8 @@ function advise(r){
   :st==='good'?(bn?'এখন ট্রেডের ভালো সময়। ট্রেডের সময় '+dur(ex,1):'Good time to trade. Suggested expiry '+dur(ex,0))
   :st==='poor'?(bn?'এই মার্কেট এখন ভালো নয়। অপেক্ষা করুন বা মার্কেট বদলান।':'This market is poor now. Wait or switch.'):(bn?'পরিষ্কার সেটআপের জন্য অপেক্ষা করুন।':'Wait for a clear setup.'))}}
 let AUTO_SRV='';
-(async()=>{try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('/health');const j=await r.json();if(j&&j.ai&&!j.token)AUTO_SRV=location.origin}catch(e){}})();
-const AI_ON=()=>!!(ls.g('qxai_srv')||ls.g('qxai_key')||AUTO_SRV);
+(async()=>{try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('/health');const j=await r.json();if(j&&j.ai)AUTO_SRV=location.origin}catch(e){}})();
+const AI_ON=()=>!!AUTO_SRV;
 const SYS_AN=`You analyze a screenshot of a live trading candlestick chart (green = up, red = down). The image may be a crop of the chart area. Ignore UI elements (Up/Down buttons, balance, menus, indicator panels).
 Work step by step: (1) count the visible candles and read the last 10-15; (2) identify the trend (higher highs and lows, or lower); (3) note recent momentum and candle body sizes; (4) mark nearby support and resistance from swing highs and lows; (5) check rejection wicks, engulfing or doji on the last closed candle; (6) check volatility and spikes.
 Return ONLY JSON: {"signal":"CALL|PUT|WAIT","confidence":0-100,"direction":"bullish|bearish|sideways","reason":"max 12 words","risk":true|false,"pair":"market name read from the chart header, or unknown","chart_tf":seconds per candle if a timeframe label is visible else 0}.
@@ -396,8 +395,8 @@ async function direct(path,b){
  const signal=['CALL','PUT','WAIT'].includes(o.signal)?o.signal:'WAIT';
  return{signal,confidence:clamp(+o.confidence||0,0,100),direction:o.direction,reason:o.reason||'',risk:!!o.risk,pair:String(o.pair||'unknown').slice(0,40),chart_tf:clamp(+o.chart_tf||0,0,3600)}}
 async function aiPost(path,body){
- const base=(ls.g('qxai_srv')||(ls.g('qxai_key')?'':AUTO_SRV)).replace(/\/$/,'');
- if(base){const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','x-qxai-token':ls.g('qxai_tok')},body:JSON.stringify(body)});if(!res.ok)throw new Error('HTTP '+res.status);return res.json()}
+ const base=AUTO_SRV;
+ if(base){const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok)throw new Error('HTTP '+res.status);return res.json()}
  return direct(path,body)}
 async function scan(cv){try{const j=await aiPost('/analyze',{image:S.raw,local:'SCAN',market:S.market,tf:S.tf});if(j.pair&&j.pair!=='unknown'){CUR.pair=String(j.pair).slice(0,40);CUR.ctf=+j.chart_tf||CUR.ctf}}catch(e){}}
 async function askAI(cv,r){
@@ -405,7 +404,7 @@ async function askAI(cv,r){
   if(j.pair&&j.pair!=='unknown'){CUR.pair=String(j.pair).slice(0,40);CUR.ctf=+j.chart_tf||CUR.ctf}
   if(j.signal===r.dir&&j.confidence>=60)return{ok:true,conf:j.confidence};
   return{ok:false,msg:'AI: '+(j.reason||'no clear setup'),risk:j.risk||j.signal!=='WAIT'}}
- catch(e){fail('AI সংযোগে সমস্যা: '+e.message+'। Settings-এ API key বা URL দেখুন। এখন শুধু নিজস্ব বিশ্লেষণ চলছে।','AI connection problem: '+e.message+'. Check the API key or URL in Settings. Using local analysis only.');return{ok:true,conf:r.conf}}}
+ catch(e){fail('AI সংযোগে সমস্যা: '+e.message+'। সার্ভারে ANTHROPIC_API_KEY আছে কিনা দেখুন। এখন শুধু নিজস্ব বিশ্লেষণ চলছে।','AI connection problem: '+e.message+'. Check that the server has ANTHROPIC_API_KEY. Using local analysis only.');return{ok:true,conf:r.conf}}}
 
 /* Win-rate tracking (manual W/L marks) */
 function stats(){const m=S.sigs.filter(s=>s.res);const w=m.filter(s=>s.res==='W').length,n=m.length,l=n-w;
@@ -464,7 +463,7 @@ function localReply(q){
  if(/চালু|active|সক্রিয়|status/.test(l)&&off)return B('না, স্ক্রিন শেয়ার বন্ধ। Start Screen Share চাপুন।','No, screen share is off. Press Start Screen Share.');
  if(/চালু|active|সক্রিয়|status/.test(l))return B('হ্যাঁ, স্ক্রিন শেয়ার চালু। '+$('#d_mk').textContent+'।','Yes, screen share is on. '+$('#d_mk').textContent+'.');
  if(/কেন|why/.test(l))return B('কারণ: '+c.reason,'Reason: '+c.reason);
- if(!/ট্রেড|নেব|সিগন্যাল|কল|পুট|trade|signal|buy|sell|call|put|now|এখন|করব|করি/.test(l))return B('আমি এই প্রশ্নগুলোর উত্তর দিতে পারি: এখন ট্রেড নেবো, কোন মার্কেট, কত সেকেন্ড, উইন রেট, চালু আছে কি। অন্য প্রশ্নের জন্য Settings-এ AI server URL দিন।','I can answer: trade now, which market, which expiry, win rate, is it active. For other questions add an AI server URL in Settings.');
+ if(!/ট্রেড|নেব|সিগন্যাল|কল|পুট|trade|signal|buy|sell|call|put|now|এখন|করব|করি/.test(l))return B('আমি এই প্রশ্নগুলোর উত্তর দিতে পারি: এখন ট্রেড নেবো, কোন মার্কেট, কত সেকেন্ড, উইন রেট, চালু আছে কি। অন্য প্রশ্নের জন্য সার্ভারে AI key দরকার।','I can answer: trade now, which market, which expiry, win rate, is it active. Other questions need the AI key on the server.');
  if(sg==='WAIT')return B('এখন ট্রেড নেবেন না, অপেক্ষা করুন। '+c.reason,'Do not trade now, wait. '+c.reason);
  return B('সিগন্যাল '+(sg==='CALL'?'কল':'পুট')+', কনফিডেন্স '+c.confidence+'। ট্রেডের সময় '+adv.suggested_expiry+'। জেতার নিশ্চয়তা নেই, ছোট অংকে বা Demo-তে নিন।'+(t.n<30?' আপনার ৩০টি ট্রেডের হিসাব এখনো হয়নি।':''),'Signal '+sg+', confidence '+c.confidence+'. Expiry '+adv.suggested_expiry+'. No guarantee, use small size or demo.'+(t.n<30?' You have fewer than 30 marked trades.':''))}
 async function ask(q){

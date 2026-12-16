@@ -108,7 +108,7 @@ public class VoicePlugin extends Plugin {
 
   private void say(String text, String lang, boolean flush) {
     int r = tts.setLanguage(Locale.forLanguageTag(lang));
-    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) return; // voice for this language is not installed
+    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { notifyListeners("ttsmissing", new JSObject()); return; }
     tts.speak(text, flush ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "qxai");
   }
 
