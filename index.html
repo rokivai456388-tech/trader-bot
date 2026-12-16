@@ -204,7 +204,7 @@ button{border-radius:14px}
   <div style="font-size:12px;color:var(--mu);margin:14px 0 6px">Timeframe (expiry)</div><div class="chips" id="tfs"></div>
   <div class="row" style="margin-top:14px"><select id="lang" aria-label="Voice language"><option value="bn">Voice: Bangla</option><option value="en">Voice: English</option></select>
   <button id="vbtn"><svg class="i"><use href="#mic"/></svg><span>Voice On</span></button></div>
-  <input id="srv" placeholder="AI server URL (optional - ছাড়াও কাজ করে)" style="margin-top:14px"><input id="tok" type="password" placeholder="Server token" style="margin-top:8px"><input id="key" type="password" placeholder="Anthropic API key (sk-ant-...) - server ছাড়াই AI চালাতে" style="margin-top:8px" autocomplete="off"></div>
+  <input id="srv" placeholder="AI server URL (লাগবে না - স্বয়ংক্রিয়)" style="margin-top:14px"><input id="tok" type="password" placeholder="Server token" style="margin-top:8px"><input id="key" type="password" placeholder="Anthropic API key (sk-ant-...) - server ছাড়াই AI চালাতে" style="margin-top:8px" autocomplete="off"></div>
 
  <div class="warn">QXAI চার্ট পড়ে এবং ঝুঁকিপূর্ণ সেটআপ বাদ দেয়। কোনো সিগন্যাল জেতার নিশ্চয়তা দেয় না। আগে Demo account-এ অন্তত ৩০টি ট্রেড মার্ক করে দেখুন। ট্রেডিংয়ে পুরো টাকা হারানোর ঝুঁকি আছে।<br>QXAI reads the shared chart and skips high-risk setups. No signal is guaranteed. Trading carries the risk of losing your money.</div>
 </main></div>
@@ -428,7 +428,9 @@ function advise(r){
   speak('adv',false,sw?(bn?'এর চেয়ে ভালো মার্কেট: '+bk+'। সেখানে যান। ট্রেডের সময় '+dur(ex,1):'Better market: '+bk+'. Switch. Suggested expiry '+dur(ex,0))
   :st==='good'?(bn?'এখন ট্রেডের ভালো সময়। ট্রেডের সময় '+dur(ex,1):'Good time to trade. Suggested expiry '+dur(ex,0))
   :st==='poor'?(bn?'এই মার্কেট এখন ভালো নয়। অপেক্ষা করুন বা মার্কেট বদলান।':'This market is poor now. Wait or switch.'):(bn?'পরিষ্কার সেটআপের জন্য অপেক্ষা করুন।':'Wait for a clear setup.'))}}
-const AI_ON=()=>!!(ls.g('qxai_srv')||ls.g('qxai_key'));
+let AUTO_SRV='';
+(async()=>{try{if(!/^https?:/.test(location.protocol))return;const r=await fetch('/health');const j=await r.json();if(j&&j.ai&&!j.token)AUTO_SRV=location.origin}catch(e){}})();
+const AI_ON=()=>!!(ls.g('qxai_srv')||ls.g('qxai_key')||AUTO_SRV);
 const SYS_AN=`You analyze a screenshot of a live trading candlestick chart (green = up, red = down). The image may be a crop of the chart area. Ignore UI elements (Up/Down buttons, balance, menus, indicator panels).
 Work step by step: (1) count the visible candles and read the last 10-15; (2) identify the trend (higher highs and lows, or lower); (3) note recent momentum and candle body sizes; (4) mark nearby support and resistance from swing highs and lows; (5) check rejection wicks, engulfing or doji on the last closed candle; (6) check volatility and spikes.
 Return ONLY JSON: {"signal":"CALL|PUT|WAIT","confidence":0-100,"direction":"bullish|bearish|sideways","reason":"max 12 words","risk":true|false,"pair":"market name read from the chart header, or unknown","chart_tf":seconds per candle if a timeframe label is visible else 0}.
@@ -448,7 +450,7 @@ async function direct(path,b){
  const signal=['CALL','PUT','WAIT'].includes(o.signal)?o.signal:'WAIT';
  return{signal,confidence:clamp(+o.confidence||0,0,100),direction:o.direction,reason:o.reason||'',risk:!!o.risk,pair:String(o.pair||'unknown').slice(0,40),chart_tf:clamp(+o.chart_tf||0,0,3600)}}
 async function aiPost(path,body){
- const base=ls.g('qxai_srv').replace(/\/$/,'');
+ const base=(ls.g('qxai_srv')||(ls.g('qxai_key')?'':AUTO_SRV)).replace(/\/$/,'');
  if(base){const res=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json','x-qxai-token':ls.g('qxai_tok')},body:JSON.stringify(body)});if(!res.ok)throw new Error('HTTP '+res.status);return res.json()}
  return direct(path,body)}
 async function scan(cv){try{const j=await aiPost('/analyze',{image:S.raw,local:'SCAN',market:S.market,tf:S.tf});if(j.pair&&j.pair!=='unknown'){CUR.pair=String(j.pair).slice(0,40);CUR.ctf=+j.chart_tf||CUR.ctf}}catch(e){}}
