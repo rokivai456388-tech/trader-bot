@@ -354,53 +354,7 @@ def decode_protobuf_profile_info(binary_data):
 app = Flask(__name__)
 
 
-INDEX_HTML = """<!doctype html>
-<html lang="bn"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Like Sender</title>
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f1420;color:#e8ecf5;font-family:system-ui,sans-serif;padding:16px}
-.card{width:100%;max-width:420px;background:#1a2133;border-radius:16px;padding:24px;box-shadow:0 10px 40px #0008}
-h1{margin:0 0 4px;font-size:22px}p.sub{margin:0 0 20px;color:#8b95ad;font-size:13px}
-label{display:block;font-size:12px;color:#8b95ad;margin:12px 0 4px}
-input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2c3652;background:#10162a;color:#fff;font-size:15px}
-button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#4f7cff;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
-button:disabled{opacity:.6}
-#out{margin-top:18px;font-size:14px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2c3652}
-.ok{color:#4ade80}.warn{color:#fbbf24}.err{color:#f87171}
-</style></head><body><div class="card">
-<h1>Like Sender</h1><p class="sub">UID আর সার্ভার দিয়ে লাইক পাঠান</p>
-<label>API Key</label><input id="key" type="password" placeholder="API key">
-<label>Player UID</label><input id="uid" inputmode="numeric" placeholder="123456789">
-<label>Server</label>
-<select id="server"><option>BD</option><option>IND</option><option>BR</option><option>US</option><option>SAC</option><option>NA</option></select>
-<button id="go">Send Likes</button><div id="out"></div></div>
-<script>
-const $=i=>document.getElementById(i);
-$('key').value=localStorage.getItem('k')||'';
-$('go').onclick=async()=>{
- const key=$('key').value.trim(),uid=$('uid').value.trim(),s=$('server').value,o=$('out');
- if(!key||!uid){o.innerHTML='<span class="err">API key ও UID দিন</span>';return}
- localStorage.setItem('k',key);$('go').disabled=true;o.textContent='পাঠানো হচ্ছে...';
- try{
-  const r=await fetch('/like?'+new URLSearchParams({key,uid,server_name:s}));
-  const d=await r.json();
-  if(!r.ok){o.innerHTML='<span class="err"></span>';o.firstChild.textContent=d.error||('Error '+r.status);return}
-  const c=d.status==1?'ok':'warn';
-  const rows=[['Nickname',d.PlayerNickname],['UID',d.UID],['Before',d.LikesbeforeCommand],['After',d.LikesafterCommand],['Likes added',d.LikesGivenByAPI]];
-  o.innerHTML='';rows.forEach(([a,b])=>{const e=document.createElement('div');e.className='row';e.innerHTML='<span></span><b class="'+c+'"></b>';e.children[0].textContent=a;e.children[1].textContent=b;o.appendChild(e)});
- }catch(e){o.innerHTML='<span class="err">Network error</span>'}
- finally{$('go').disabled=false}
-};
-</script></body></html>"""
-
-
 @app.route('/', methods=['GET'])
-def index():
-    return INDEX_HTML
-
-
-@app.route('/health', methods=['GET'])
 def health_check():
     return jsonify({"status": "ok", "service": "like-api"})
 
